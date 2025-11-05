@@ -8,12 +8,17 @@ import os
 
 app = FastAPI(title="Labsa Outfit Recommender (Phase 1)")
 
-# initialize services (singletons)
+# Initialize services
 MODEL_NAME = os.environ.get("FASHIONCLIP_MODEL", "openai/clip-vit-base-patch32")
 embed_svc = EmbeddingService(model_name=MODEL_NAME)
 storage = StorageManager()
 
+# -------------------------------
+# Data Models
+# -------------------------------
+
 class WardrobeItemIn(BaseModel):
+    user_id: str                     # ✅ NEW: user ID
     item_id: str
     image_url: Optional[str] = None
     category: str
@@ -39,17 +44,25 @@ class RecommendRequest(BaseModel):
     wardrobe_items: Optional[List[WardrobeItemIn]] = None
     top_k: int = 5
 
+# -------------------------------
+# API Endpoints
+# -------------------------------
+
 @app.post("/wardrobe/upload")
 async def upload_item(item: WardrobeItemIn):
+    """
+    Upload a wardrobe item linked to a specific user.
+    """
     emb = None
     if item.image_url:
         try:
             emb = embed_svc.embed_image_from_url(item.image_url)
         except Exception as e:
-            # log but continue; embedding can be computed later
             print("Embedding error:", e)
             emb = None
+
     storage.save_item({
+        "user_id": item.user_id,  # ✅ include user_id in saved data
         "item_id": item.item_id,
         "image_url": item.image_url,
         "category": item.category,
@@ -60,7 +73,12 @@ async def upload_item(item: WardrobeItemIn):
         "size": item.size,
         "embedding": emb.tolist() if emb is not None else None,
     })
-    return {"status": "ok", "item_id": item.item_id}
+
+    return {
+        "status": "ok",
+        "user_id": item.user_id,
+        "item_id": item.item_id
+    }
 
 @app.post("/recommend")
 async def recommend(req: RecommendRequest):
