@@ -1,0 +1,36 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environment
+venv/
+.env
+.env.example
+
+# VSCode
+.vscode/
+
+# Byte-compiled / optimized / DLL files
+*.so
+*.dll
+*.dylib
+
+# Logs
+*.log
+
+# Data / cache
+data/sample_wardrobe/
+*.csv
+*.json
+!data/wardrobe.json  # keep this specific file if you want it tracked
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# PyCharm / JetBrains
+.idea/
+
+# Render build cache
+.render/

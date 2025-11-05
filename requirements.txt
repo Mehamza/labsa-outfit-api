@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+transformers
+torch
+pillow
+numpy
+requests
+python-dotenv
+supabase
